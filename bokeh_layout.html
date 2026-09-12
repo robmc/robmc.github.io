@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>High Contrast Text Stroke Layout</title>
+    <style>
+        /* Base Setup */
+        body {
+            background-color: #0f172a;
+            color: #f1f5f9;
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            margin: 0;
+            padding: 80px 20px;
+            overflow-x: hidden;
+            position: relative;
+            min-height: 100vh;
+        }
+
+        /* Ambient Background Shapes */
+        .shape {
+            position: fixed;
+            z-index: -1;
+            filter: blur(80px);
+            opacity: 0.3;
+            border-radius: 50%;
+            pointer-events: none;
+        }
+        .blue-blob { width: 500px; height: 500px; background: #3b82f6; top: -10%; left: -5%; }
+        .pink-blob { width: 450px; height: 450px; background: #ec4899; bottom: 10%; right: -5%; }
+        .yellow-blob { width: 350px; height: 350px; background: #eab308; top: 40%; left: 55%; }
+
+        /* Container */
+        .list-container {
+            max-width: 900px;
+            margin: 0 auto;
+            list-style: none;
+            padding: 0;
+        }
+
+        /* List Items */
+        .item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 100px;
+            gap: 50px;
+        }
+
+        /* The Numbers with Crisp Edges */
+        .number {
+            font-size: 8rem; /* Large enough to see the detail */
+            font-weight: 900;
+            line-height: 1;
+            flex-shrink: 0;
+            min-width: 150px;
+            display: flex;
+            justify-content: center;
+            
+            /* The 1px dark edge around the text */
+            -webkit-text-stroke: 1px #000000;
+            
+            /* Soft glow to help contrast */
+            filter: drop-shadow(0 0 10px rgba(0,0,0,0.5));
+        }
+
+        .text {
+            flex: 1;
+            font-size: 1.15rem;
+            line-height: 1.8;
+            color: #cbd5e1;
+        }
+
+        /* Alternating Alignment */
+        .item:nth-child(odd) {
+            flex-direction: row;
+        }
+        .item:nth-child(odd) .text {
+            text-align: right;
+        }
+
+        .item:nth-child(even) {
+            flex-direction: row-reverse;
+        }
+        .item:nth-child(even) .text {
+            text-align: left;
+        }
+
+        /* Bright Inner Colors for Numbers */
+        .item:nth-child(1) .number { color: #60a5fa; } /* Blue */
+        .item:nth-child(2) .number { color: #fde047; } /* Yellow */
+        .item:nth-child(3) .number { color: #f472b6; } /* Pink */
+        .item:nth-child(4) .number { color: #38bdf8; } /* Light Blue */
+
+        /* Responsive */
+        @media (max-width: 650px) {
+            .item, .item:nth-child(even) {
+                flex-direction: column;
+                gap: 20px;
+            }
+            .item:nth-child(odd) .text, .item:nth-child(even) .text {
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="shape blue-blob"></div>
+    <div class="shape pink-blob"></div>
+    <div class="shape yellow-blob"></div>
+
+    <main>
+        <ol class="list-container">
+            <li class="item">
+                <div class="number">1</div>
+                <div class="text">
+                    Lorem ipsum dolor sit amet, consectetur adipiscing elit. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.
+                </div>
+            </li>
+
+            <li class="item">
+                <div class="number">2</div>
+                <div class="text">
+                    Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium, totam rem aperiam, eaque ipsa quae ab illo inventore veritatis et quasi architecto beatae vitae dicta sunt explicabo. Nemo enim ipsam voluptatem.
+                </div>
+            </li>
+
+            <li class="item">
+                <div class="number">3</div>
+                <div class="text">
+                    At vero eos et accusamus et iusto odio dignissimos ducimus qui blanditiis praesentium voluptatum deleniti atque corrupti quos dolores et quas molestias excepturi sint occaecati cupiditate non provident, similique sunt in culpa.
+                </div>
+            </li>
+
+            <li class="item">
+                <div class="number">4</div>
+                <div class="text">
+                    Et harum quidem rerum facilis est et expedita distinctio. Nam libero tempore, cum soluta nobis est eligendi optio cumque nihil impedit quo minus id quod maxime placeat facere possimus, omnis voluptas assumenda est, omnis dolor repellendus.
+                </div>
+            </li>
+        </ol>
+    </main>
+
+</body>
+</html>
