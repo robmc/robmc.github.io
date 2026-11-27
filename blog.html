@@ -1,0 +1,1748 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DevLog // Static Engineering Blog</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'Fira Code', 'monospace'],
+                    },
+                    colors: {
+                        obsidian: '#09090b',
+                        surface: '#121215',
+                        surfaceHover: '#18181c',
+                        borderSubtle: '#27272a',
+                        accent: '#38bdf8',
+                        accentHover: '#0ea5e9',
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    
+    <!-- Marked.js for Markdown Parsing -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <!-- DOMPurify for Safe HTML Rendering -->
+    <script src="https://cdn.jsdelivr.net/npm/dompurify@3.0.6/dist/purify.min.js"></script>
+    <!-- Highlight.js for Syntax Highlighting (Atom One Dark Theme) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        body {
+            background-color: #09090b;
+            color: #e4e4e7;
+            font-family: 'Inter', sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #09090b;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #27272a;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #3f3f46;
+        }
+
+        /* Markdown Typography Styling */
+        .prose-custom h1 { font-size: 2rem; font-weight: 700; color: #fafafa; margin-top: 1.75rem; margin-bottom: 0.75rem; letter-spacing: -0.025em; }
+        .prose-custom h2 { font-size: 1.5rem; font-weight: 600; color: #f4f4f5; margin-top: 1.75rem; margin-bottom: 0.75rem; border-bottom: 1px solid #27272a; padding-bottom: 0.4rem; }
+        .prose-custom h3 { font-size: 1.25rem; font-weight: 600; color: #e4e4e7; margin-top: 1.5rem; margin-bottom: 0.5rem; }
+        .prose-custom p { margin-bottom: 1.15rem; line-height: 1.75; color: #d4d4d8; }
+        .prose-custom a { color: #38bdf8; text-decoration: underline; text-underline-offset: 3px; }
+        .prose-custom a:hover { color: #7dd3fc; }
+        .prose-custom ul { list-style-type: disc; padding-left: 1.5rem; margin-bottom: 1.15rem; color: #d4d4d8; }
+        .prose-custom ol { list-style-type: decimal; padding-left: 1.5rem; margin-bottom: 1.15rem; color: #d4d4d8; }
+        .prose-custom li { margin-bottom: 0.4rem; line-height: 1.65; }
+        .prose-custom blockquote { border-left: 3px solid #38bdf8; padding-left: 1rem; margin: 1.25rem 0; color: #a1a1aa; font-style: italic; background: rgba(56, 189, 248, 0.04); padding-top: 0.5rem; padding-bottom: 0.5rem; border-radius: 0 0.5rem 0.5rem 0; }
+        .prose-custom code:not(pre code) { background: #1e1e24; color: #38bdf8; padding: 0.15rem 0.4rem; border-radius: 0.375rem; font-family: 'JetBrains Mono', monospace; font-size: 0.875em; border: 1px solid #27272a; }
+        .prose-custom hr { border-color: #27272a; margin: 2rem 0; }
+
+        /* Code Block Window Wrapper */
+        .code-window {
+            background: #16161a;
+            border: 1px solid #27272a;
+            border-radius: 0.75rem;
+            margin: 1.5rem 0;
+            overflow: hidden;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5);
+        }
+        .code-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.6rem 1rem;
+            background: #1e1e24;
+            border-bottom: 1px solid #27272a;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            color: #a1a1aa;
+        }
+        .code-window pre {
+            margin: 0 !important;
+            padding: 1rem !important;
+            background: transparent !important;
+            overflow-x: auto;
+        }
+        .code-window code {
+            font-family: 'JetBrains Mono', monospace !important;
+            font-size: 0.875rem !important;
+            line-height: 1.6 !important;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-sky-500/30 selection:text-sky-200">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- Top Navigation Bar -->
+    <header class="sticky top-0 z-40 backdrop-blur-md bg-obsidian/80 border-b border-borderSubtle">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+            <!-- Brand / Home Link -->
+            <button onclick="app.navigate('home')" class="flex items-center gap-2.5 text-left group focus:outline-none">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center text-white font-mono font-bold shadow-lg shadow-sky-500/20 group-hover:scale-105 transition-transform">
+                    &gt;_
+                </div>
+                <div>
+                    <span id="site-title" class="font-bold text-lg tracking-tight text-zinc-100 block leading-none">DevLog</span>
+                    <span id="site-subtitle" class="text-xs text-zinc-400 font-mono">static.notes()</span>
+                </div>
+            </button>
+
+            <!-- Navigation Actions -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <button onclick="app.openModal('setup-modal')" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-medium text-zinc-300 hover:text-white hover:bg-surfaceHover border border-transparent hover:border-borderSubtle transition-all flex items-center gap-1.5" title="GitHub Pages Deployment Guide">
+                    <i data-lucide="book-open" class="w-4 h-4 text-sky-400"></i>
+                    <span class="hidden sm:inline">Deploy Guide</span>
+                </button>
+
+                <!-- Admin Controls (Dynamic based on lock state) -->
+                <div id="admin-nav-area" class="flex items-center gap-2">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Admin Banner (Visible only when unlocked) -->
+    <div id="admin-toolbar" class="hidden bg-sky-950/40 border-b border-sky-500/30">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm">
+            <div class="flex items-center gap-2 text-sky-300 font-medium">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span>Owner Mode Active</span>
+                <span id="git-sync-status" class="hidden sm:inline-block px-2 py-0.5 rounded-md bg-sky-500/10 border border-sky-500/20 text-xs font-mono text-sky-400">Local Drafts</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+                <button onclick="app.openEditor()" class="px-3 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-zinc-950 font-semibold transition-colors flex items-center gap-1.5 shadow-sm">
+                    <i data-lucide="plus" class="w-4 h-4"></i> New Post
+                </button>
+                <button onclick="app.exportPostsJSON()" class="px-3 py-1.5 rounded-lg bg-surface hover:bg-surfaceHover text-zinc-200 border border-borderSubtle transition-colors flex items-center gap-1.5" title="Download static posts.json for GitHub Pages">
+                    <i data-lucide="download" class="w-3.5 h-3.5 text-emerald-400"></i> Export posts.json
+                </button>
+                <button onclick="app.pushToGitHub()" id="btn-github-push" class="hidden px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-medium transition-colors flex items-center gap-1.5">
+                    <i data-lucide="git-commit" class="w-3.5 h-3.5"></i> Commit to GitHub
+                </button>
+                <button onclick="app.lockAdmin()" class="px-2.5 py-1.5 rounded-lg text-zinc-400 hover:text-rose-400 hover:bg-rose-950/30 transition-colors" title="Lock Admin Mode">
+                    <i data-lucide="lock" class="w-4 h-4"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content Container -->
+    <main class="flex-grow max-w-5xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12">
+        
+        <!-- VIEW 1: HOME / POST FEED -->
+        <section id="view-home" class="space-y-8">
+            <!-- Hero & Filter Bar -->
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-6 border-b border-borderSubtle">
+                <div class="space-y-2 max-w-xl">
+                    <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-white">Engineering Notes &amp; Snippets</h1>
+                    <p class="text-zinc-400 text-sm sm:text-base leading-relaxed">
+                        Thoughts on distributed systems, clean architecture, and low-level tooling. Hosted statically on GitHub Pages.
+                    </p>
+                </div>
+
+                <!-- Search Input -->
+                <div class="relative w-full md:w-72">
+                    <i data-lucide="search" class="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                    <input type="text" id="search-input" oninput="app.handleSearch(this.value)" placeholder="Search posts or code..." 
+                        class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-surface border border-borderSubtle text-sm text-zinc-200 placeholder-zinc-500 focus:outline-none focus:border-sky-500 transition-colors">
+                </div>
+            </div>
+
+            <!-- Tag Filter Pills -->
+            <div id="tag-filter-bar" class="flex items-center gap-2 overflow-x-auto pb-2 no-scrollbar">
+                <!-- Populated dynamically -->
+            </div>
+
+            <!-- Posts Grid -->
+            <div id="posts-grid" class="grid grid-cols-1 gap-6">
+                <!-- Populated dynamically -->
+            </div>
+        </section>
+
+        <!-- VIEW 2: SINGLE POST READER & COMMENTS -->
+        <section id="view-post" class="hidden max-w-3xl mx-auto space-y-10">
+            <!-- Back Button & Admin Quick Actions -->
+            <div class="flex items-center justify-between gap-4">
+                <button onclick="app.navigate('home')" class="inline-flex items-center gap-2 text-sm text-zinc-400 hover:text-sky-400 transition-colors py-1">
+                    <i data-lucide="arrow-left" class="w-4 h-4"></i> Back to all posts
+                </button>
+                <div id="single-post-admin-actions" class="hidden flex items-center gap-2">
+                    <!-- Edit / Delete buttons injected here when Admin Mode is active -->
+                </div>
+            </div>
+
+            <!-- Article Container -->
+            <article id="article-content" class="space-y-6">
+                <!-- Header + Rendered Markdown injected here -->
+            </article>
+
+            <hr class="border-borderSubtle">
+
+            <!-- Guest Comments Section -->
+            <section id="comments-section" class="space-y-8">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                        <h2 class="text-xl font-bold text-white flex items-center gap-2">
+                            <i data-lucide="message-square" class="w-5 h-5 text-sky-400"></i>
+                            Guest Discussion (<span id="comment-count">0</span>)
+                        </h2>
+                        <p class="text-xs text-zinc-400 mt-1">No account required. Protected by multi-layer anti-bot verification.</p>
+                    </div>
+                    <span id="comment-backend-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-mono bg-surface border border-borderSubtle text-zinc-400 self-start sm:self-auto">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Static/Local Storage
+                    </span>
+                </div>
+
+                <!-- Guest Comment Form with Anti-Bot Shield -->
+                <form id="comment-form" onsubmit="app.submitComment(event)" class="bg-surface border border-borderSubtle rounded-2xl p-5 sm:p-6 space-y-4 shadow-lg">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="guest-name" class="block text-xs font-medium text-zinc-400 mb-1.5">Display Name *</label>
+                            <input type="text" id="guest-name" required maxlength="40" placeholder="e.g. Ada Lovelace"
+                                class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-borderSubtle text-sm text-zinc-200 placeholder-zinc-600 focus:outline-none focus:border-sky-500">
+                        </div>
+                        <div>
+                            <label for="guest-role" class="block text-xs font-medium text-zinc-400 mb-1.5">Tag / Handle (Optional)</label>
+                            <input type="text" id="guest-role" maxlength="30" placeholder="e.g. @ada or Rust Dev"
+                                class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-borderSubtle text-sm text-zinc-200 placeholder-zinc-600 focus:outline-none focus:border-sky-500">
+                        </div>
+                    </div>
+
+                    <!-- LAYER 1 ANTI-BOT: Hidden Honeypot Field (Invisible to humans, traps automated scrapers) -->
+                    <div class="hidden" aria-hidden="true">
+                        <label for="website-url-trap">Leave this field blank if you are human</label>
+                        <input type="text" id="website-url-trap" name="website_url" tabindex="-1" autocomplete="off">
+                    </div>
+
+                    <div>
+                        <label for="guest-message" class="block text-xs font-medium text-zinc-400 mb-1.5">Comment *</label>
+                        <textarea id="guest-message" required rows="3" maxlength="1000" placeholder="Share your thoughts, feedback, or improvements..."
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-borderSubtle text-sm text-zinc-200 placeholder-zinc-600 focus:outline-none focus:border-sky-500 resize-y"></textarea>
+                    </div>
+
+                    <!-- LAYER 2 & 3 ANTI-BOT: Interactive Human Verification Challenge + Timing Shield -->
+                    <div class="p-4 rounded-xl bg-obsidian/90 border border-borderSubtle flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div class="flex items-start sm:items-center gap-3">
+                            <div class="w-9 h-9 rounded-lg bg-sky-500/10 border border-sky-500/20 flex items-center justify-center text-sky-400 shrink-0 mt-0.5 sm:mt-0">
+                                <i data-lucide="shield-check" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <div class="text-xs font-semibold text-zinc-200 flex items-center gap-2">
+                                    Human Verification Check
+                                    <button type="button" onclick="app.generateCaptcha()" class="text-sky-400 hover:text-sky-300 underline text-[11px]" title="New Challenge">Refresh</button>
+                                </div>
+                                <p id="captcha-question" class="text-sm font-mono text-sky-300 mt-0.5">Loading challenge...</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2 self-end sm:self-center w-full sm:w-auto">
+                            <input type="text" id="captcha-answer" required placeholder="Your answer" autocomplete="off"
+                                class="w-full sm:w-32 px-3 py-2 rounded-lg bg-surface border border-borderSubtle text-sm font-mono text-center text-white focus:outline-none focus:border-sky-500">
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between pt-1">
+                        <span class="text-[11px] text-zinc-500 flex items-center gap-1">
+                            <i data-lucide="clock" class="w-3 h-3"></i> Rate-limited &amp; sanitized
+                        </span>
+                        <button type="submit" class="px-5 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-zinc-950 font-semibold text-sm transition-all shadow-lg shadow-sky-500/20 flex items-center gap-2">
+                            <i data-lucide="send" class="w-4 h-4"></i> Post Comment
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Comments Feed -->
+                <div id="comments-list" class="space-y-4">
+                    <!-- Populated dynamically -->
+                </div>
+            </section>
+        </section>
+
+        <!-- VIEW 3: ADMIN MARKDOWN EDITOR (Create / Edit Post) -->
+        <section id="view-editor" class="hidden space-y-6">
+            <div class="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-borderSubtle">
+                <div>
+                    <h2 id="editor-heading" class="text-2xl font-bold text-white">Create New Post</h2>
+                    <p class="text-xs text-zinc-400 mt-0.5">Supports GitHub-Flavored Markdown &amp; fenced code blocks (e.g. ```rust, ```python, ```ts)</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="app.cancelEditor()" class="px-4 py-2 rounded-xl bg-surface hover:bg-surfaceHover border border-borderSubtle text-sm text-zinc-300 transition-colors">
+                        Cancel
+                    </button>
+                    <button type="button" onclick="app.savePost()" class="px-5 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-zinc-950 font-semibold text-sm transition-colors flex items-center gap-2 shadow-lg shadow-sky-500/20">
+                        <i data-lucide="save" class="w-4 h-4"></i> Save Post
+                    </button>
+                </div>
+            </div>
+
+            <input type="hidden" id="edit-post-id">
+
+            <!-- Post Metadata Inputs -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="md:col-span-2">
+                    <label class="block text-xs font-medium text-zinc-400 mb-1.5">Post Title *</label>
+                    <input type="text" id="edit-post-title" placeholder="e.g. Zero-Copy Parsers in Rust"
+                        class="w-full px-4 py-2.5 rounded-xl bg-surface border border-borderSubtle text-sm text-white focus:outline-none focus:border-sky-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-zinc-400 mb-1.5">Tags (comma separated)</label>
+                    <input type="text" id="edit-post-tags" placeholder="rust, systems, performance"
+                        class="w-full px-4 py-2.5 rounded-xl bg-surface border border-borderSubtle text-sm text-white focus:outline-none focus:border-sky-500">
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-xs font-medium text-zinc-400 mb-1.5">Short Excerpt / Summary</label>
+                <input type="text" id="edit-post-excerpt" placeholder="A brief one-sentence overview shown on the home feed..."
+                    class="w-full px-4 py-2.5 rounded-xl bg-surface border border-borderSubtle text-sm text-white focus:outline-none focus:border-sky-500">
+            </div>
+
+            <!-- Formatting Helper Toolbar -->
+            <div class="flex flex-wrap items-center gap-1.5 p-2 rounded-xl bg-surface border border-borderSubtle">
+                <button type="button" onclick="app.insertMarkdown('## ', '')" class="px-2.5 py-1.5 rounded-lg hover:bg-surfaceHover text-xs font-mono text-zinc-300" title="Heading">H2</button>
+                <button type="button" onclick="app.insertMarkdown('**', '**')" class="px-2.5 py-1.5 rounded-lg hover:bg-surfaceHover text-xs font-bold text-zinc-300" title="Bold">B</button>
+                <button type="button" onclick="app.insertMarkdown('*', '*')" class="px-2.5 py-1.5 rounded-lg hover:bg-surfaceHover text-xs italic text-zinc-300" title="Italic">I</button>
+                <button type="button" onclick="app.insertMarkdown('`', '`')" class="px-2.5 py-1.5 rounded-lg hover:bg-surfaceHover text-xs font-mono text-sky-400" title="Inline Code">&lt;/&gt;</button>
+                <button type="button" onclick="app.insertCodeSnippet()" class="px-2.5 py-1.5 rounded-lg bg-sky-500/10 hover:bg-sky-500/20 border border-sky-500/20 text-xs font-mono text-sky-300 flex items-center gap-1">
+                    <i data-lucide="terminal" class="w-3.5 h-3.5"></i> Insert Code Block
+                </button>
+                <button type="button" onclick="app.insertMarkdown('> ', '')" class="px-2.5 py-1.5 rounded-lg hover:bg-surfaceHover text-xs text-zinc-300" title="Quote">Quote</button>
+            </div>
+
+            <!-- Split Editor & Live Preview -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div class="flex flex-col">
+                    <span class="text-xs font-mono text-zinc-400 mb-2 flex items-center justify-between">
+                        <span>MARKDOWN SOURCE</span>
+                        <span>UTF-8</span>
+                    </span>
+                    <textarea id="edit-post-content" oninput="app.updateEditorPreview()" rows="18" placeholder="Write your post in Markdown..."
+                        class="w-full flex-grow p-4 rounded-2xl bg-surface border border-borderSubtle font-mono text-sm text-zinc-200 leading-relaxed focus:outline-none focus:border-sky-500 resize-y"></textarea>
+                </div>
+
+                <div class="flex flex-col">
+                    <span class="text-xs font-mono text-zinc-400 mb-2">LIVE RENDERED PREVIEW</span>
+                    <div id="editor-live-preview" class="w-full flex-grow p-5 rounded-2xl bg-surface/60 border border-borderSubtle prose-custom overflow-y-auto max-h-[520px]">
+                        <p class="text-zinc-500 italic">Start typing on the left to preview formatted markdown and syntax-highlighted code...</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-borderSubtle py-8 mt-12">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-zinc-500">
+            <div class="flex items-center gap-2">
+                <span class="font-mono text-zinc-400">DevLog Static Engine</span>
+                <span>•</span>
+                <span>Zero-Backend GitHub Pages Architecture</span>
+            </div>
+            <div class="flex items-center gap-4">
+                <button onclick="app.openModal('setup-modal')" class="hover:text-zinc-300 transition-colors">Hosting Setup</button>
+                <button onclick="app.openAdminModal()" class="hover:text-sky-400 transition-colors flex items-center gap-1">
+                    <i data-lucide="key-round" class="w-3.5 h-3.5"></i> Owner Login
+                </button>
+            </div>
+        </div>
+    </footer>
+
+    <!-- MODAL 1: OWNER AUTHENTICATION & GITHUB SYNC CONFIG -->
+    <div id="admin-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-surface border border-borderSubtle rounded-2xl max-w-md w-full p-6 space-y-5 shadow-2xl">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-sky-500/10 border border-sky-500/20 flex items-center justify-center text-sky-400">
+                        <i data-lucide="shield" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-white text-base">Owner Authentication</h3>
+                        <p class="text-xs text-zinc-400">Unlock post creation, editing &amp; moderation</p>
+                    </div>
+                </div>
+                <button onclick="app.closeModal('admin-modal')" class="text-zinc-400 hover:text-white p-1">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Tabs: Quick Passphrase vs GitHub Direct Sync -->
+            <div class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-obsidian border border-borderSubtle text-xs font-medium">
+                <button type="button" id="tab-auth-local" onclick="app.switchAuthTab('local')" class="py-2 rounded-lg bg-surface text-white shadow">Local Passphrase</button>
+                <button type="button" id="tab-auth-github" onclick="app.switchAuthTab('github')" class="py-2 rounded-lg text-zinc-400 hover:text-white">GitHub PAT Auto-Sync</button>
+            </div>
+
+            <!-- Tab 1: Local Passphrase -->
+            <form id="form-auth-local" onsubmit="app.handleLocalLogin(event)" class="space-y-4">
+                <p class="text-xs text-zinc-400 leading-relaxed">
+                    Unlock Owner Mode to compose posts in your browser and export <code class="text-sky-400">posts.json</code> to commit to your GitHub Pages repo.
+                </p>
+                <div>
+                    <label class="block text-xs font-medium text-zinc-300 mb-1.5">Owner Passphrase</label>
+                    <input type="password" id="admin-passphrase-input" required placeholder="Default demo key: admin123"
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-borderSubtle text-sm text-white focus:outline-none focus:border-sky-500">
+                    <p class="text-[11px] text-zinc-500 mt-1.5">Tip: Change <code class="text-zinc-400">OWNER_PASSPHRASE_HASH</code> in <code class="text-zinc-400">index.html</code> before deploying.</p>
+                </div>
+                <button type="submit" class="w-full py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-zinc-950 font-semibold text-sm transition-colors">
+                    Unlock Owner Mode
+                </button>
+            </form>
+
+            <!-- Tab 2: GitHub Personal Access Token (PAT) -->
+            <form id="form-auth-github" onsubmit="app.handleGitHubLogin(event)" class="hidden space-y-3.5">
+                <p class="text-xs text-zinc-400 leading-relaxed">
+                    Connect a fine-grained GitHub PAT (with <code class="text-sky-400">Contents: Read &amp; Write</code> permission) to commit new posts directly to <code class="text-sky-400">posts.json</code> from your browser!
+                </p>
+                <div>
+                    <label class="block text-xs font-medium text-zinc-300 mb-1">GitHub Username / Org</label>
+                    <input type="text" id="gh-owner" required placeholder="octocat"
+                        class="w-full px-3 py-2 rounded-xl bg-obsidian border border-borderSubtle text-sm text-white focus:outline-none focus:border-sky-500">
+                </div>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div>
+                        <label class="block text-xs font-medium text-zinc-300 mb-1">Repository Name</label>
+                        <input type="text" id="gh-repo" required placeholder="octocat.github.io"
+                            class="w-full px-3 py-2 rounded-xl bg-obsidian border border-borderSubtle text-sm text-white focus:outline-none focus:border-sky-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-zinc-300 mb-1">Branch</label>
+                        <input type="text" id="gh-branch" value="main" required
+                            class="w-full px-3 py-2 rounded-xl bg-obsidian border border-borderSubtle text-sm text-white focus:outline-none focus:border-sky-500">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-zinc-300 mb-1">Personal Access Token (PAT)</label>
+                    <input type="password" id="gh-token" required placeholder="github_pat_..."
+                        class="w-full px-3 py-2 rounded-xl bg-obsidian border border-borderSubtle text-sm text-white focus:outline-none focus:border-sky-500">
+                    <p class="text-[11px] text-zinc-500 mt-1">Stored only in your browser's <code class="text-zinc-400">sessionStorage</code>; never exposed publicly.</p>
+                </div>
+                <button type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-sm transition-colors">
+                    Connect &amp; Unlock Owner Mode
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 2: GITHUB PAGES DEPLOYMENT & CONFIGURATION GUIDE -->
+    <div id="setup-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-surface border border-borderSubtle rounded-2xl max-w-2xl w-full max-h-[88vh] flex flex-col shadow-2xl">
+            <div class="p-5 sm:p-6 border-b border-borderSubtle flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <i data-lucide="rocket" class="w-5 h-5 text-sky-400"></i>
+                    <h3 class="font-bold text-white text-lg">Deploying to GitHub Pages</h3>
+                </div>
+                <button onclick="app.closeModal('setup-modal')" class="text-zinc-400 hover:text-white p-1">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            
+            <div class="p-5 sm:p-6 overflow-y-auto space-y-5 text-sm text-zinc-300 leading-relaxed">
+                <div class="p-4 rounded-xl bg-sky-950/30 border border-sky-500/20 text-sky-200 text-xs">
+                    <strong>How Static Persistence Works:</strong> Because GitHub Pages serves static files without a server database, this app loads your posts from a static <code class="font-mono text-sky-400">posts.json</code> file in the same folder as <code class="font-mono text-sky-400">index.html</code>.
+                </div>
+
+                <div class="space-y-2">
+                    <h4 class="font-semibold text-white">Step 1: Create Your GitHub Repository</h4>
+                    <p class="text-zinc-400 text-xs">Create a public repository named <code class="text-zinc-200">username.github.io</code> (or any project repo with GitHub Pages enabled under <strong>Settings → Pages</strong>).</p>
+                </div>
+
+                <div class="space-y-2">
+                    <h4 class="font-semibold text-white">Step 2: Upload <code class="text-sky-400">index.html</code> &amp; <code class="text-sky-400">posts.json</code></h4>
+                    <p class="text-zinc-400 text-xs">Save this single HTML file as <code class="text-zinc-200">index.html</code>. Click <strong>Owner Login</strong> (demo password: <code class="text-sky-400">admin123</code>), write your posts, and click <strong>Export posts.json</strong> (or connect a GitHub PAT to commit directly from the UI).</p>
+                </div>
+
+                <div class="space-y-2">
+                    <h4 class="font-semibold text-white">Step 3: Shared Guest Comments (Optional Webhook / JSONBin)</h4>
+                    <p class="text-zinc-400 text-xs">By default, guest comments work immediately via browser storage for visitors. To share guest comments globally across all visitors on a static site, paste a free <a href="https://jsonbin.io" target="_blank" class="text-sky-400 underline">JSONBin.io</a> Bin ID &amp; API Key into the <code class="text-zinc-200">BLOG_CONFIG</code> object at the top of the script inside <code class="text-zinc-200">index.html</code>.</p>
+                </div>
+
+                <div class="space-y-2">
+                    <h4 class="font-semibold text-white">Step 4: Customize Your Owner Password</h4>
+                    <p class="text-zinc-400 text-xs">Generate a SHA-256 hash of your chosen password and replace <code class="text-zinc-200">OWNER_PASSPHRASE_HASH</code> inside <code class="text-zinc-200">index.html</code> so only you can unlock the local editor.</p>
+                </div>
+            </div>
+
+            <div class="p-4 border-t border-borderSubtle flex justify-end gap-2">
+                <button onclick="app.exportPostsJSON()" class="px-4 py-2 rounded-xl bg-surfaceHover hover:bg-zinc-800 border border-borderSubtle text-xs font-medium text-emerald-400 flex items-center gap-1.5">
+                    <i data-lucide="download" class="w-3.5 h-3.5"></i> Download Starter posts.json
+                </button>
+                <button onclick="app.closeModal('setup-modal')" class="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-zinc-950 text-xs font-semibold">
+                    Got It
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 3: CONFIRMATION DIALOG (Replaces native confirm()) -->
+    <div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-surface border border-borderSubtle rounded-2xl max-w-sm w-full p-6 space-y-4 shadow-2xl">
+            <h3 id="confirm-title" class="font-bold text-white text-base">Confirm Action</h3>
+            <p id="confirm-message" class="text-xs text-zinc-400 leading-relaxed">Are you sure?</p>
+            <div class="flex justify-end gap-2 pt-2">
+                <button onclick="app.closeModal('confirm-modal')" class="px-4 py-2 rounded-xl bg-obsidian hover:bg-zinc-900 border border-borderSubtle text-xs text-zinc-300">Cancel</button>
+                <button id="confirm-yes-btn" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold">Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Application Logic -->
+    <script>
+        /**
+         * ============================================================================
+         * BLOG CONFIGURATION (Edit these values before deploying to GitHub Pages)
+         * ============================================================================
+         */
+        const BLOG_CONFIG = {
+            siteTitle: "DevLog",
+            siteSubtitle: "static.notes()",
+            // SHA-256 hash of "admin123" (Default demo password). 
+            // Replace with your own SHA-256 hash for production!
+            OWNER_PASSPHRASE_HASH: "240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9",
+            // Path to static JSON file in your GitHub Pages repository
+            staticPostsUrl: "./posts.json",
+            // Optional: Add JSONBin.io Bin ID & Master/Access Key for global shared guest comments
+            jsonBinId: "", 
+            jsonBinApiKey: ""
+        };
+
+        /**
+         * Pre-populated realistic sample engineering posts with rich code snippets
+         */
+        const DEFAULT_SAMPLE_POSTS = [
+            {
+                id: "post-zero-copy-ring-buffer",
+                title: "Building a Lock-Free SPSC Ring Buffer in Rust",
+                excerpt: "Exploring cache-line padding, acquire-release memory ordering, and zero-allocation message passing between threads.",
+                date: "2026-11-22",
+                readTime: "6 min read",
+                tags: ["rust", "systems", "concurrency"],
+                content: `When passing telemetry or audio frames between a producer thread and a consumer thread, mutex contention can introduce unpredictable tail latency. A **Single-Producer Single-Consumer (SPSC)** ring buffer eliminates locks entirely using atomic memory ordering.
+
+### Avoiding False Sharing
+
+Modern CPUs fetch memory in **64-byte cache lines**. If the \`head\` and \`tail\` indices sit next to each other in memory, both cores invalidate each other's L1 cache on every write. We solve this with \`#[repr(align(64))]\`:
+
+\`\`\`rust
+use std::cell::UnsafeCell;
+use std::mem::MaybeUninit;
+use std::sync::atomic::{AtomicUsize, Ordering};
+
+#[repr(align(64))]
+struct CachePadded<T>(T);
+
+pub struct SpscRingBuffer<T, const N: usize> {
+    buffer: [UnsafeCell<MaybeUninit<T>>; N],
+    head: CachePadded<AtomicUsize>,
+    tail: CachePadded<AtomicUsize>,
+}
+
+unsafe impl<T: Send, const N: usize> Sync for SpscRingBuffer<T, N> {}
+
+impl<T, const N: usize> SpscRingBuffer<T, N> {
+    pub fn push(&self, item: T) -> Result<(), T> {
+        let tail = self.tail.0.load(Ordering::Relaxed);
+        let next_tail = (tail + 1) % N;
+
+        // Acquire ensures we see the consumer's latest head update
+        if next_tail == self.head.0.load(Ordering::Acquire) {
+            return Err(item); // Buffer is full
+        }
+
+        unsafe {
+            (*self.buffer[tail].get()).write(item);
+        }
+
+        // Release publishes the initialized slot to the consumer
+        self.tail.0.store(next_tail, Ordering::Release);
+        Ok(())
+    }
+}
+\`\`\`
+
+### Key Takeaways
+* Use \`Ordering::Relaxed\` when reading an index owned exclusively by the current thread.
+* Pair \`Ordering::Release\` on writes with \`Ordering::Acquire\` on reads to establish a strict *happens-before* relationship without full sequential consistency overhead.`
+            },
+            {
+                id: "post-github-pages-static-architecture",
+                title: "Zero-Backend Architecture: Hosting Dynamic Apps on GitHub Pages",
+                excerpt: "How to combine static JSON snapshots, client-side Markdown rendering, and the GitHub Contents API for a serverless blog.",
+                date: "2026-11-15",
+                readTime: "4 min read",
+                tags: ["architecture", "github-pages", "typescript"],
+                content: `Static site hosting is fast, free, and virtually immune to server crashes. However, traditional static generators require a local CLI build step every time you fix a typo.
+
+By decoupling the **content store** (\`posts.json\`) from the **renderer** (\`index.html\`), we can edit posts directly in the browser and commit changes straight back to GitHub via its REST API:
+
+\`\`\`typescript
+interface GitHubCommitPayload {
+  message: string;
+  content: string; // Base64-encoded UTF-8 JSON
+  sha?: string;    // Required when updating an existing file
+  branch: string;
+}
+
+async function commitPostsToGitHub(
+  owner: string,
+  repo: string,
+  token: string,
+  jsonContent: string,
+  existingSha?: string
+): Promise<void> {
+  const endpoint = \`https://api.github.com/repos/\${owner}/\${repo}/contents/posts.json\`;
+  
+  const payload: GitHubCommitPayload = {
+    message: \`chore(blog): update posts.json [\${new Date().toISOString()}]\`,
+    content: btoa(unescape(encodeURIComponent(jsonContent))),
+    branch: "main",
+    ...(existingSha ? { sha: existingSha } : {})
+  };
+
+  const response = await fetch(endpoint, {
+    method: "PUT",
+    headers: {
+      "Authorization": \`Bearer \${token}\`,
+      "Accept": "application/vnd.github+json",
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify(payload)
+  });
+
+  if (!response.ok) {
+    throw new Error(\`GitHub API Error: \${response.statusText}\`);
+  }
+}
+\`\`\`
+
+> **Security Tip:** Always use a fine-grained Personal Access Token scoped strictly to a single repository's \`Contents\` permission, and keep it in \`sessionStorage\` so it clears automatically when the tab closes.`
+            },
+            {
+                id: "post-sql-window-functions-patterns",
+                title: "Practical SQL Window Functions for Time-Series Telemetry",
+                excerpt: "Computing rolling averages, session gaps, and percentile ranks in pure PostgreSQL without application-side loops.",
+                date: "2026-11-04",
+                readTime: "5 min read",
+                tags: ["sql", "postgres", "data"],
+                content: `Before pulling gigabytes of event logs into Python or Go for aggregation, check if PostgreSQL window functions can compute the result in a single index scan.
+
+### Detecting User Session Boundaries with \`LAG()\`
+
+Suppose we want to group clickstream events into sessions whenever more than **30 minutes** elapse between consecutive actions:
+
+\`\`\`sql
+WITH event_deltas AS (
+    SELECT
+        user_id,
+        event_timestamp,
+        endpoint,
+        EXTRACT(EPOCH FROM (
+            event_timestamp - LAG(event_timestamp) OVER (
+                PARTITION BY user_id
+                ORDER BY event_timestamp
+            )
+        )) AS seconds_since_last
+    FROM api_telemetry
+),
+session_flags AS (
+    SELECT
+        *,
+        CASE
+            WHEN seconds_since_last IS NULL OR seconds_since_last > 1800 THEN 1
+            ELSE 0
+        END AS is_new_session
+    FROM event_deltas
+)
+SELECT
+    user_id,
+    SUM(is_new_session) OVER (PARTITION BY user_id ORDER BY event_timestamp) AS session_id,
+    event_timestamp,
+    endpoint
+FROM session_flags
+ORDER BY user_id, event_timestamp;
+\`\`\`
+
+This query runs in linear time over pre-sorted index entries and avoids self-joins completely.`
+            }
+        ];
+
+        const DEFAULT_SAMPLE_COMMENTS = {
+            "post-zero-copy-ring-buffer": [
+                {
+                    id: "c-101",
+                    author: "Elena Rostova",
+                    role: "@elena_sys",
+                    date: "2026-11-23T14:20:00Z",
+                    message: "Great explanation of cache-line padding! Worth noting that in Rust 1.79+, crossbeam's CachePadded uses 128-byte alignment on aarch64/x86_64 to account for spatial prefetcher pairs."
+                },
+                {
+                    id: "c-102",
+                    author: "Marcus Vance",
+                    role: "Embedded Dev",
+                    date: "2026-11-24T09:05:00Z",
+                    message: "Clean snippet. Using MaybeUninit avoids requiring T: Default, which is essential when passing non-defaultable structs across threads."
+                }
+            ],
+            "post-github-pages-static-architecture": [
+                {
+                    id: "c-201",
+                    author: "Samir Patel",
+                    role: "@spatel",
+                    date: "2026-11-16T18:45:00Z",
+                    message: "The UTF-8 safe base64 encoding trick with encodeURIComponent saved me from mangled emojis in my own static blog."
+                }
+            ]
+        };
+
+        /**
+         * ============================================================================
+         * MAIN STATIC BLOG CONTROLLER
+         * ============================================================================
+         */
+        class StaticBlogApp {
+            constructor() {
+                this.posts = [];
+                this.comments = {};
+                this.activeTag = 'ALL';
+                this.searchQuery = '';
+                this.currentPostId = null;
+
+                // Admin State
+                this.isAdmin = false;
+                this.githubConfig = null; // { owner, repo, branch, token }
+
+                // Anti-Bot State
+                this.captchaAnswer = null;
+                this.pageLoadTimestamp = Date.now();
+                this.lastCommentTimestamp = 0;
+
+                this.init();
+            }
+
+            async init() {
+                // Apply configured branding
+                document.getElementById('site-title').textContent = BLOG_CONFIG.siteTitle;
+                document.getElementById('site-subtitle').textContent = BLOG_CONFIG.siteSubtitle;
+
+                // Configure Marked.js with custom Highlight.js renderer
+                this.setupMarkdownRenderer();
+
+                // Restore Admin Session if active in current browser tab
+                this.restoreAdminSession();
+
+                // Load posts (Static posts.json -> LocalStorage -> Fallback Sample Posts)
+                await this.loadPosts();
+
+                // Load comments
+                await this.loadComments();
+
+                // Render UI
+                this.renderAdminNav();
+                this.renderTagBar();
+                this.renderPostsGrid();
+                this.generateCaptcha();
+                lucide.createIcons();
+
+                // Handle URL hash routing (e.g., #post/post-id)
+                window.addEventListener('hashchange', () => this.handleRouteFromHash());
+                this.handleRouteFromHash();
+            }
+
+            /**
+             * Configures Marked.js + Highlight.js with a custom code block wrapper & copy button
+             */
+            setupMarkdownRenderer() {
+                const renderer = new marked.Renderer();
+                renderer.code = (codeOrObj, langArg) => {
+                    // Support both Marked v12+ object signature and older string signature
+                    const rawCode = typeof codeOrObj === 'object' ? codeOrObj.text : codeOrObj;
+                    const rawLang = typeof codeOrObj === 'object' ? codeOrObj.lang : langArg;
+                    
+                    const validLang = rawLang && hljs.getLanguage(rawLang) ? rawLang : 'plaintext';
+                    const highlighted = validLang !== 'plaintext'
+                        ? hljs.highlight(rawCode, { language: validLang }).value
+                        : hljs.highlightAuto(rawCode).value;
+
+                    const encodedCode = encodeURIComponent(rawCode);
+                    return `
+                        <div class="code-window not-prose">
+                            <div class="code-header">
+                                <div class="flex items-center gap-2">
+                                    <span class="flex gap-1.5">
+                                        <span class="w-2.5 h-2.5 rounded-full bg-rose-500/70"></span>
+                                        <span class="w-2.5 h-2.5 rounded-full bg-amber-500/70"></span>
+                                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-500/70"></span>
+                                    </span>
+                                    <span class="ml-2 uppercase tracking-wider text-[11px] text-zinc-400 font-semibold">${validLang}</span>
+                                </div>
+                                <button type="button" onclick="app.copyCodeSnippet(this, '${encodedCode}')" 
+                                    class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-zinc-800/80 hover:bg-zinc-700 text-zinc-300 hover:text-white transition-colors text-xs">
+                                    <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                                    <span>Copy</span>
+                                </button>
+                            </div>
+                            <pre><code class="hljs language-${validLang}">${highlighted}</code></pre>
+                        </div>
+                    `;
+                };
+
+                marked.setOptions({
+                    renderer,
+                    gfm: true,
+                    breaks: true
+                });
+            }
+
+            /**
+             * Copies code block text reliably inside iFrames and standard browsers
+             */
+            copyCodeSnippet(btnElement, encodedCode) {
+                const text = decodeURIComponent(encodedCode);
+                const textarea = document.createElement('textarea');
+                textarea.value = text;
+                textarea.style.position = 'fixed';
+                textarea.style.opacity = '0';
+                document.body.appendChild(textarea);
+                textarea.select();
+                try {
+                    document.execCommand('copy');
+                    const label = btnElement.querySelector('span');
+                    const originalText = label.textContent;
+                    label.textContent = 'Copied!';
+                    btnElement.classList.add('text-emerald-400');
+                    setTimeout(() => {
+                        label.textContent = originalText;
+                        btnElement.classList.remove('text-emerald-400');
+                    }, 1800);
+                } catch (err) {
+                    this.showToast('Failed to copy snippet.', 'error');
+                } finally {
+                    document.body.removeChild(textarea);
+                }
+            }
+
+            /**
+             * Loads posts from static ./posts.json if hosted, merging with local edits
+             */
+            async loadPosts() {
+                const localSaved = localStorage.getItem('devlog_posts_v1');
+                if (localSaved) {
+                    try {
+                        this.posts = JSON.parse(localSaved);
+                        return;
+                    } catch (e) {
+                        console.warn('Corrupt local posts cache, falling back.');
+                    }
+                }
+
+                try {
+                    const response = await fetch(BLOG_CONFIG.staticPostsUrl, { cache: 'no-store' });
+                    if (response.ok) {
+                        const staticData = await response.json();
+                        if (Array.isArray(staticData) && staticData.length > 0) {
+                            this.posts = staticData;
+                            return;
+                        }
+                    }
+                } catch (e) {
+                    // Expected when opening index.html directly via file:// or before posts.json is created
+                }
+
+                this.posts = [...DEFAULT_SAMPLE_POSTS];
+            }
+
+            savePostsToLocal() {
+                localStorage.setItem('devlog_posts_v1', JSON.stringify(this.posts));
+            }
+
+            /**
+             * Loads guest comments from JSONBin.io (if configured) or localStorage
+             */
+            async loadComments() {
+                if (BLOG_CONFIG.jsonBinId && BLOG_CONFIG.jsonBinApiKey) {
+                    try {
+                        const res = await fetch(`https://api.jsonbin.io/v3/b/${BLOG_CONFIG.jsonBinId}/latest`, {
+                            headers: { 'X-Master-Key': BLOG_CONFIG.jsonBinApiKey }
+                        });
+                        if (res.ok) {
+                            const data = await res.json();
+                            this.comments = data.record || {};
+                            document.getElementById('comment-backend-badge').innerHTML = 
+                                `<span class="w-1.5 h-1.5 rounded-full bg-sky-400"></span> Cloud JSONBin Sync`;
+                            return;
+                        }
+                    } catch (e) {
+                        console.warn('JSONBin fetch failed, using local comment store.');
+                    }
+                }
+
+                const savedComments = localStorage.getItem('devlog_comments_v1');
+                if (savedComments) {
+                    try {
+                        this.comments = JSON.parse(savedComments);
+                        return;
+                    } catch (e) {}
+                }
+                this.comments = JSON.parse(JSON.stringify(DEFAULT_SAMPLE_COMMENTS));
+            }
+
+            async persistComments() {
+                localStorage.setItem('devlog_comments_v1', JSON.stringify(this.comments));
+
+                if (BLOG_CONFIG.jsonBinId && BLOG_CONFIG.jsonBinApiKey) {
+                    try {
+                        await fetch(`https://api.jsonbin.io/v3/b/${BLOG_CONFIG.jsonBinId}`, {
+                            method: 'PUT',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'X-Master-Key': BLOG_CONFIG.jsonBinApiKey
+                            },
+                            body: JSON.stringify(this.comments)
+                        });
+                    } catch (e) {
+                        this.showToast('Saved locally (Cloud sync unreachable).', 'warning');
+                    }
+                }
+            }
+
+            /**
+             * ========================================================================
+             * NAVIGATION & VIEW RENDERING
+             * ========================================================================
+             */
+            handleRouteFromHash() {
+                const hash = window.location.hash;
+                if (hash.startsWith('#post/')) {
+                    const postId = hash.replace('#post/', '');
+                    const exists = this.posts.find(p => p.id === postId);
+                    if (exists) {
+                        this.viewPost(postId, false);
+                        return;
+                    }
+                }
+                this.navigate('home', false);
+            }
+
+            navigate(viewName, updateHash = true) {
+                document.getElementById('view-home').classList.add('hidden');
+                document.getElementById('view-post').classList.add('hidden');
+                document.getElementById('view-editor').classList.add('hidden');
+
+                if (viewName === 'home') {
+                    this.currentPostId = null;
+                    document.getElementById('view-home').classList.remove('hidden');
+                    this.renderTagBar();
+                    this.renderPostsGrid();
+                    if (updateHash) history.replaceState(null, '', window.location.pathname);
+                } else if (viewName === 'editor') {
+                    document.getElementById('view-editor').classList.remove('hidden');
+                }
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                lucide.createIcons();
+            }
+
+            handleSearch(query) {
+                this.searchQuery = query.trim().toLowerCase();
+                this.renderPostsGrid();
+            }
+
+            filterByTag(tag) {
+                this.activeTag = tag;
+                this.renderTagBar();
+                this.renderPostsGrid();
+            }
+
+            renderTagBar() {
+                const tagCounts = { ALL: this.posts.length };
+                this.posts.forEach(post => {
+                    (post.tags || []).forEach(t => {
+                        const clean = t.toLowerCase();
+                        tagCounts[clean] = (tagCounts[clean] || 0) + 1;
+                    });
+                });
+
+                const bar = document.getElementById('tag-filter-bar');
+                bar.innerHTML = Object.entries(tagCounts).map(([tag, count]) => {
+                    const isActive = this.activeTag === tag;
+                    const activeClasses = isActive
+                        ? 'bg-sky-500 text-zinc-950 font-semibold border-sky-400 shadow-sm shadow-sky-500/20'
+                        : 'bg-surface text-zinc-400 hover:text-zinc-200 hover:bg-surfaceHover border-borderSubtle';
+                    return `
+                        <button onclick="app.filterByTag('${tag}')" 
+                            class="px-3.5 py-1.5 rounded-full text-xs border transition-all whitespace-nowrap flex items-center gap-1.5 ${activeClasses}">
+                            <span>${tag === 'ALL' ? 'All Posts' : '#' + tag}</span>
+                            <span class="opacity-70 font-mono text-[10px]">${count}</span>
+                        </button>
+                    `;
+                }).join('');
+            }
+
+            renderPostsGrid() {
+                const grid = document.getElementById('posts-grid');
+                const filtered = this.posts.filter(post => {
+                    const matchesTag = this.activeTag === 'ALL' || (post.tags || []).map(t => t.toLowerCase()).includes(this.activeTag);
+                    const matchesSearch = !this.searchQuery ||
+                        post.title.toLowerCase().includes(this.searchQuery) ||
+                        post.excerpt.toLowerCase().includes(this.searchQuery) ||
+                        post.content.toLowerCase().includes(this.searchQuery);
+                    return matchesTag && matchesSearch;
+                });
+
+                if (filtered.length === 0) {
+                    grid.innerHTML = `
+                        <div class="p-12 rounded-2xl bg-surface border border-borderSubtle text-center space-y-3">
+                            <i data-lucide="file-search" class="w-10 h-10 text-zinc-600 mx-auto"></i>
+                            <h3 class="text-base font-semibold text-zinc-300">No matching posts found</h3>
+                            <p class="text-xs text-zinc-500">Try clearing your search query or selecting a different tag.</p>
+                        </div>
+                    `;
+                    lucide.createIcons();
+                    return;
+                }
+
+                grid.innerHTML = filtered.map(post => {
+                    const commentCount = (this.comments[post.id] || []).length;
+                    const tagsHtml = (post.tags || []).map(t => 
+                        `<span class="px-2.5 py-0.5 rounded-md bg-obsidian border border-borderSubtle text-sky-400 font-mono text-[11px]">#${this.escapeHtml(t)}</span>`
+                    ).join('');
+
+                    const adminButtons = this.isAdmin ? `
+                        <div class="flex items-center gap-1.5 pt-3 sm:pt-0 border-t sm:border-t-0 border-borderSubtle">
+                            <button onclick="event.stopPropagation(); app.openEditor('${post.id}')" class="px-2.5 py-1.5 rounded-lg bg-obsidian hover:bg-zinc-800 border border-borderSubtle text-xs text-zinc-300 flex items-center gap-1">
+                                <i data-lucide="edit-3" class="w-3.5 h-3.5 text-sky-400"></i> Edit
+                            </button>
+                            <button onclick="event.stopPropagation(); app.confirmDeletePost('${post.id}')" class="px-2.5 py-1.5 rounded-lg bg-obsidian hover:bg-rose-950/50 border border-borderSubtle text-xs text-rose-400 flex items-center gap-1">
+                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+                    ` : '';
+
+                    return `
+                        <article onclick="app.viewPost('${post.id}')" 
+                            class="group cursor-pointer p-6 rounded-2xl bg-surface hover:bg-surfaceHover border border-borderSubtle hover:border-sky-500/40 transition-all duration-200 shadow-sm">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-zinc-500 font-mono mb-3">
+                                <div class="flex items-center gap-3">
+                                    <span>${this.escapeHtml(post.date)}</span>
+                                    <span>•</span>
+                                    <span>${this.escapeHtml(post.readTime || '4 min read')}</span>
+                                    <span>•</span>
+                                    <span class="flex items-center gap-1 text-zinc-400">
+                                        <i data-lucide="message-square" class="w-3.5 h-3.5"></i> ${commentCount}
+                                    </span>
+                                </div>
+                                ${adminButtons}
+                            </div>
+
+                            <h2 class="text-xl sm:text-2xl font-bold text-zinc-100 group-hover:text-sky-400 transition-colors mb-2.5">
+                                ${this.escapeHtml(post.title)}
+                            </h2>
+
+                            <p class="text-sm text-zinc-400 leading-relaxed mb-4 line-clamp-2">
+                                ${this.escapeHtml(post.excerpt)}
+                            </p>
+
+                            <div class="flex items-center justify-between gap-4">
+                                <div class="flex flex-wrap gap-1.5">${tagsHtml}</div>
+                                <span class="text-xs font-medium text-sky-400 group-hover:translate-x-1 transition-transform inline-flex items-center gap-1 shrink-0">
+                                    Read post <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                                </span>
+                            </div>
+                        </article>
+                    `;
+                }).join('');
+
+                lucide.createIcons();
+            }
+
+            viewPost(postId, updateHash = true) {
+                const post = this.posts.find(p => p.id === postId);
+                if (!post) return;
+
+                this.currentPostId = postId;
+                this.pageLoadTimestamp = Date.now(); // Reset anti-bot dwell timer for this post
+                this.generateCaptcha();
+
+                document.getElementById('view-home').classList.add('hidden');
+                document.getElementById('view-editor').classList.add('hidden');
+                document.getElementById('view-post').classList.remove('hidden');
+
+                if (updateHash) {
+                    window.location.hash = `post/${postId}`;
+                }
+
+                // Admin actions on single post header
+                const adminBar = document.getElementById('single-post-admin-actions');
+                if (this.isAdmin) {
+                    adminBar.classList.remove('hidden');
+                    adminBar.innerHTML = `
+                        <button onclick="app.openEditor('${post.id}')" class="px-3 py-1.5 rounded-xl bg-surface hover:bg-surfaceHover border border-borderSubtle text-xs font-medium text-sky-400 flex items-center gap-1.5">
+                            <i data-lucide="edit-3" class="w-3.5 h-3.5"></i> Edit Post
+                        </button>
+                        <button onclick="app.confirmDeletePost('${post.id}')" class="px-3 py-1.5 rounded-xl bg-surface hover:bg-rose-950/40 border border-borderSubtle text-xs font-medium text-rose-400 flex items-center gap-1.5">
+                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Delete
+                        </button>
+                    `;
+                } else {
+                    adminBar.classList.add('hidden');
+                }
+
+                // Render Markdown safely with DOMPurify
+                const rawHtml = marked.parse(post.content);
+                const cleanHtml = DOMPurify.sanitize(rawHtml, {
+                    ADD_ATTR: ['onclick'] // Allow our copy code button handler
+                });
+
+                const tagsHtml = (post.tags || []).map(t =>
+                    `<span class="px-2.5 py-1 rounded-lg bg-surface border border-borderSubtle text-sky-400 font-mono text-xs">#${this.escapeHtml(t)}</span>`
+                ).join('');
+
+                document.getElementById('article-content').innerHTML = `
+                    <header class="space-y-4 pb-6 border-b border-borderSubtle">
+                        <div class="flex flex-wrap items-center gap-3 text-xs font-mono text-zinc-400">
+                            <span>${this.escapeHtml(post.date)}</span>
+                            <span>•</span>
+                            <span>${this.escapeHtml(post.readTime || '5 min read')}</span>
+                        </div>
+                        <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-white leading-tight">
+                            ${this.escapeHtml(post.title)}
+                        </h1>
+                        <p class="text-base sm:text-lg text-zinc-400 leading-relaxed">
+                            ${this.escapeHtml(post.excerpt)}
+                        </p>
+                        <div class="flex flex-wrap gap-2 pt-1">${tagsHtml}</div>
+                    </header>
+                    <div class="prose-custom pt-2">
+                        ${cleanHtml}
+                    </div>
+                `;
+
+                this.renderComments(postId);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                lucide.createIcons();
+            }
+
+            /**
+             * ========================================================================
+             * GUEST COMMENTS & MULTI-LAYER ANTI-BOT VERIFICATION
+             * ========================================================================
+             */
+            generateCaptcha() {
+                const challenges = [
+                    () => {
+                        const a = Math.floor(Math.random() * 9) + 2;
+                        const b = Math.floor(Math.random() * 9) + 1;
+                        this.captchaAnswer = String(a + b);
+                        return `What is ${a} + ${b}?`;
+                    },
+                    () => {
+                        const a = Math.floor(Math.random() * 8) + 10;
+                        const b = Math.floor(Math.random() * 6) + 2;
+                        this.captchaAnswer = String(a - b);
+                        return `Compute ${a} − ${b}:`;
+                    },
+                    () => {
+                        const words = [
+                            { q: 'Type the HTTP status code for "OK" (200):', a: '200' },
+                            { q: 'How many bits are in 1 byte?', a: '8' },
+                            { q: 'Type the word "human" in lowercase:', a: 'human' },
+                            { q: 'What is 3 × 4?', a: '12' }
+                        ];
+                        const pick = words[Math.floor(Math.random() * words.length)];
+                        this.captchaAnswer = pick.a;
+                        return pick.q;
+                    }
+                ];
+
+                const generator = challenges[Math.floor(Math.random() * challenges.length)];
+                const questionEl = document.getElementById('captcha-question');
+                if (questionEl) {
+                    questionEl.textContent = generator();
+                    document.getElementById('captcha-answer').value = '';
+                }
+            }
+
+            async submitComment(event) {
+                event.preventDefault();
+                if (!this.currentPostId) return;
+
+                // ANTI-BOT LAYER 1: Honeypot check
+                const honeypot = document.getElementById('website-url-trap').value;
+                if (honeypot && honeypot.trim() !== '') {
+                    // Silently reject automated bot submission
+                    this.showToast('Verification failed.', 'error');
+                    return;
+                }
+
+                // ANTI-BOT LAYER 2: Minimum human dwell time (at least 3 seconds on post)
+                const secondsOnPage = (Date.now() - this.pageLoadTimestamp) / 1000;
+                if (secondsOnPage < 3) {
+                    this.showToast('Please take a moment to read before posting.', 'warning');
+                    return;
+                }
+
+                // Rate-limit cooldown (15 seconds between comments)
+                if (Date.now() - this.lastCommentTimestamp < 15000) {
+                    this.showToast('Please wait 15 seconds before posting another comment.', 'warning');
+                    return;
+                }
+
+                // ANTI-BOT LAYER 3: Math / Logic Challenge Check
+                const userAnswer = document.getElementById('captcha-answer').value.trim().toLowerCase();
+                if (userAnswer !== this.captchaAnswer.toLowerCase()) {
+                    this.showToast('Incorrect human verification answer. Please try again.', 'error');
+                    this.generateCaptcha();
+                    return;
+                }
+
+                const author = document.getElementById('guest-name').value.trim();
+                const role = document.getElementById('guest-role').value.trim();
+                const message = document.getElementById('guest-message').value.trim();
+
+                if (!author || !message) return;
+
+                const newComment = {
+                    id: 'c-' + Date.now(),
+                    author,
+                    role: role || 'Guest',
+                    date: new Date().toISOString(),
+                    message
+                };
+
+                if (!this.comments[this.currentPostId]) {
+                    this.comments[this.currentPostId] = [];
+                }
+                this.comments[this.currentPostId].unshift(newComment);
+                this.lastCommentTimestamp = Date.now();
+
+                await this.persistComments();
+
+                // Reset form & refresh CAPTCHA
+                document.getElementById('guest-message').value = '';
+                this.generateCaptcha();
+                this.renderComments(this.currentPostId);
+                this.showToast('Comment published!', 'success');
+            }
+
+            async deleteComment(commentId) {
+                if (!this.isAdmin || !this.currentPostId) return;
+                this.comments[this.currentPostId] = (this.comments[this.currentPostId] || []).filter(c => c.id !== commentId);
+                await this.persistComments();
+                this.renderComments(this.currentPostId);
+                this.showToast('Comment removed by owner.', 'info');
+            }
+
+            renderComments(postId) {
+                const list = this.comments[postId] || [];
+                document.getElementById('comment-count').textContent = list.length;
+
+                const container = document.getElementById('comments-list');
+                if (list.length === 0) {
+                    container.innerHTML = `
+                        <div class="p-8 rounded-2xl bg-surface/40 border border-dashed border-borderSubtle text-center text-xs text-zinc-500">
+                            No comments yet. Be the first guest to start the discussion!
+                        </div>
+                    `;
+                    return;
+                }
+
+                container.innerHTML = list.map(c => {
+                    const formattedDate = new Date(c.date).toLocaleDateString(undefined, {
+                        year: 'numeric', month: 'short', day: 'numeric'
+                    });
+                    const initials = c.author.slice(0, 2).toUpperCase();
+                    const moderateBtn = this.isAdmin ? `
+                        <button onclick="app.deleteComment('${c.id}')" class="text-xs text-rose-400 hover:text-rose-300 flex items-center gap-1" title="Delete comment">
+                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Remove
+                        </button>
+                    ` : '';
+
+                    return `
+                        <div class="p-5 rounded-2xl bg-surface border border-borderSubtle space-y-2.5">
+                            <div class="flex items-center justify-between gap-2">
+                                <div class="flex items-center gap-2.5">
+                                    <div class="w-8 h-8 rounded-full bg-gradient-to-br from-zinc-700 to-zinc-800 border border-zinc-600 flex items-center justify-center text-xs font-bold text-sky-400">
+                                        ${this.escapeHtml(initials)}
+                                    </div>
+                                    <div>
+                                        <div class="flex items-center gap-2">
+                                            <span class="text-sm font-semibold text-zinc-200">${this.escapeHtml(c.author)}</span>
+                                            <span class="px-2 py-0.5 rounded-md bg-obsidian border border-borderSubtle text-[10px] font-mono text-zinc-400">${this.escapeHtml(c.role)}</span>
+                                        </div>
+                                        <span class="text-[11px] text-zinc-500">${formattedDate}</span>
+                                    </div>
+                                </div>
+                                ${moderateBtn}
+                            </div>
+                            <p class="text-sm text-zinc-300 leading-relaxed whitespace-pre-line pl-10.5">${this.escapeHtml(c.message)}</p>
+                        </div>
+                    `;
+                }).join('');
+
+                lucide.createIcons();
+            }
+
+            /**
+             * ========================================================================
+             * OWNER AUTHENTICATION & GITHUB PAGES SYNC
+             * ========================================================================
+             */
+            openAdminModal() {
+                this.openModal('admin-modal');
+            }
+
+            switchAuthTab(tab) {
+                const localTab = document.getElementById('tab-auth-local');
+                const ghTab = document.getElementById('tab-auth-github');
+                const localForm = document.getElementById('form-auth-local');
+                const ghForm = document.getElementById('form-auth-github');
+
+                if (tab === 'local') {
+                    localTab.className = 'py-2 rounded-lg bg-surface text-white shadow';
+                    ghTab.className = 'py-2 rounded-lg text-zinc-400 hover:text-white';
+                    localForm.classList.remove('hidden');
+                    ghForm.classList.add('hidden');
+                } else {
+                    ghTab.className = 'py-2 rounded-lg bg-surface text-white shadow';
+                    localTab.className = 'py-2 rounded-lg text-zinc-400 hover:text-white';
+                    ghForm.classList.remove('hidden');
+                    localForm.classList.add('hidden');
+                }
+            }
+
+            async sha256(message) {
+                const msgBuffer = new TextEncoder().encode(message);
+                const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
+                const hashArray = Array.from(new Uint8Array(hashBuffer));
+                return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+            }
+
+            async handleLocalLogin(event) {
+                event.preventDefault();
+                const input = document.getElementById('admin-passphrase-input').value;
+                const hash = await this.sha256(input);
+
+                if (hash === BLOG_CONFIG.OWNER_PASSPHRASE_HASH) {
+                    this.isAdmin = true;
+                    sessionStorage.setItem('devlog_admin_unlocked', '1');
+                    this.closeModal('admin-modal');
+                    document.getElementById('admin-passphrase-input').value = '';
+                    this.onAdminStateChanged();
+                    this.showToast('Owner Mode unlocked!', 'success');
+                } else {
+                    this.showToast('Invalid owner passphrase.', 'error');
+                }
+            }
+
+            async handleGitHubLogin(event) {
+                event.preventDefault();
+                const owner = document.getElementById('gh-owner').value.trim();
+                const repo = document.getElementById('gh-repo').value.trim();
+                const branch = document.getElementById('gh-branch').value.trim() || 'main';
+                const token = document.getElementById('gh-token').value.trim();
+
+                try {
+                    // Verify PAT validity against GitHub Repo API
+                    const res = await fetch(`https://api.github.com/repos/${owner}/${repo}`, {
+                        headers: {
+                            'Authorization': `Bearer ${token}`,
+                            'Accept': 'application/vnd.github+json'
+                        }
+                    });
+                    if (!res.ok) {
+                        throw new Error('Could not verify repository access with provided PAT.');
+                    }
+                    const repoData = await res.json();
+                    if (!repoData.permissions || !repoData.permissions.push) {
+                        throw new Error('Token lacks write (push) permission to this repository.');
+                    }
+
+                    this.githubConfig = { owner, repo, branch, token };
+                    this.isAdmin = true;
+                    sessionStorage.setItem('devlog_admin_unlocked', '1');
+                    sessionStorage.setItem('devlog_gh_config', JSON.stringify(this.githubConfig));
+
+                    this.closeModal('admin-modal');
+                    this.onAdminStateChanged();
+                    this.showToast(`Connected to ${owner}/${repo}!`, 'success');
+                } catch (err) {
+                    this.showToast(err.message, 'error');
+                }
+            }
+
+            restoreAdminSession() {
+                if (sessionStorage.getItem('devlog_admin_unlocked') === '1') {
+                    this.isAdmin = true;
+                    const ghSaved = sessionStorage.getItem('devlog_gh_config');
+                    if (ghSaved) {
+                        try { this.githubConfig = JSON.parse(ghSaved); } catch (e) {}
+                    }
+                    this.onAdminStateChanged();
+                }
+            }
+
+            lockAdmin() {
+                this.isAdmin = false;
+                this.githubConfig = null;
+                sessionStorage.removeItem('devlog_admin_unlocked');
+                sessionStorage.removeItem('devlog_gh_config');
+                this.onAdminStateChanged();
+                if (!document.getElementById('view-editor').classList.contains('hidden')) {
+                    this.navigate('home');
+                }
+                this.showToast('Owner Mode locked.', 'info');
+            }
+
+            onAdminStateChanged() {
+                this.renderAdminNav();
+                const toolbar = document.getElementById('admin-toolbar');
+                const ghBtn = document.getElementById('btn-github-push');
+                const statusBadge = document.getElementById('git-sync-status');
+
+                if (this.isAdmin) {
+                    toolbar.classList.remove('hidden');
+                    if (this.githubConfig) {
+                        ghBtn.classList.remove('hidden');
+                        statusBadge.textContent = `GitHub: ${this.githubConfig.owner}/${this.githubConfig.repo}`;
+                    } else {
+                        ghBtn.classList.add('hidden');
+                        statusBadge.textContent = 'Export Mode (posts.json)';
+                    }
+                } else {
+                    toolbar.classList.add('hidden');
+                }
+
+                // Re-render active view so Edit/Delete buttons appear or disappear immediately
+                if (this.currentPostId) {
+                    this.viewPost(this.currentPostId, false);
+                } else {
+                    this.renderPostsGrid();
+                }
+                lucide.createIcons();
+            }
+
+            renderAdminNav() {
+                const container = document.getElementById('admin-nav-area');
+                if (this.isAdmin) {
+                    container.innerHTML = `
+                        <button onclick="app.openEditor()" class="px-3.5 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-zinc-950 font-semibold text-xs sm:text-sm transition-colors flex items-center gap-1.5">
+                            <i data-lucide="pen-square" class="w-4 h-4"></i>
+                            <span>Write</span>
+                        </button>
+                    `;
+                } else {
+                    container.innerHTML = `
+                        <button onclick="app.openAdminModal()" class="px-3.5 py-2 rounded-xl bg-surface hover:bg-surfaceHover border border-borderSubtle text-xs sm:text-sm font-medium text-zinc-300 hover:text-white transition-colors flex items-center gap-1.5">
+                            <i data-lucide="lock" class="w-3.5 h-3.5 text-sky-400"></i>
+                            <span>Owner</span>
+                        </button>
+                    `;
+                }
+            }
+
+            /**
+             * ========================================================================
+             * POST EDITOR & GITHUB API COMMIT WORKFLOW
+             * ========================================================================
+             */
+            openEditor(postId = null) {
+                if (!this.isAdmin) return;
+                this.navigate('editor', false);
+
+                if (postId) {
+                    const post = this.posts.find(p => p.id === postId);
+                    if (!post) return;
+                    document.getElementById('editor-heading').textContent = 'Edit Post';
+                    document.getElementById('edit-post-id').value = post.id;
+                    document.getElementById('edit-post-title').value = post.title;
+                    document.getElementById('edit-post-tags').value = (post.tags || []).join(', ');
+                    document.getElementById('edit-post-excerpt').value = post.excerpt;
+                    document.getElementById('edit-post-content').value = post.content;
+                } else {
+                    document.getElementById('editor-heading').textContent = 'Create New Post';
+                    document.getElementById('edit-post-id').value = '';
+                    document.getElementById('edit-post-title').value = '';
+                    document.getElementById('edit-post-tags').value = '';
+                    document.getElementById('edit-post-excerpt').value = '';
+                    document.getElementById('edit-post-content').value = '';
+                }
+                this.updateEditorPreview();
+            }
+
+            cancelEditor() {
+                if (this.currentPostId) {
+                    this.viewPost(this.currentPostId);
+                } else {
+                    this.navigate('home');
+                }
+            }
+
+            insertMarkdown(prefix, suffix) {
+                const textarea = document.getElementById('edit-post-content');
+                const start = textarea.selectionStart;
+                const end = textarea.selectionEnd;
+                const selected = textarea.value.substring(start, end) || 'text';
+                const replacement = prefix + selected + suffix;
+                textarea.setRangeText(replacement, start, end, 'select');
+                textarea.focus();
+                this.updateEditorPreview();
+            }
+
+            insertCodeSnippet() {
+                const snippet = `\n\`\`\`typescript\n// Your formatted code snippet\nfunction greet(name: string): string {\n  return \`Hello, \${name}!\`;\n}\n\`\`\`\n`;
+                const textarea = document.getElementById('edit-post-content');
+                const pos = textarea.selectionStart;
+                textarea.setRangeText(snippet, pos, pos, 'end');
+                textarea.focus();
+                this.updateEditorPreview();
+            }
+
+            updateEditorPreview() {
+                const raw = document.getElementById('edit-post-content').value;
+                const preview = document.getElementById('editor-live-preview');
+                if (!raw.trim()) {
+                    preview.innerHTML = `<p class="text-zinc-500 italic">Start typing on the left to preview formatted markdown and syntax-highlighted code...</p>`;
+                    return;
+                }
+                const clean = DOMPurify.sanitize(marked.parse(raw), { ADD_ATTR: ['onclick'] });
+                preview.innerHTML = clean;
+                lucide.createIcons();
+            }
+
+            savePost() {
+                if (!this.isAdmin) return;
+                const id = document.getElementById('edit-post-id').value;
+                const title = document.getElementById('edit-post-title').value.trim();
+                const tagsRaw = document.getElementById('edit-post-tags').value;
+                const excerpt = document.getElementById('edit-post-excerpt').value.trim();
+                const content = document.getElementById('edit-post-content').value.trim();
+
+                if (!title || !content) {
+                    this.showToast('Post title and content are required.', 'error');
+                    return;
+                }
+
+                const tags = tagsRaw.split(',').map(t => t.trim().toLowerCase()).filter(Boolean);
+                const wordCount = content.split(/\s+/).length;
+                const readTime = `${Math.max(1, Math.ceil(wordCount / 200))} min read`;
+                const autoExcerpt = excerpt || content.replace(/[#*`>]/g, '').slice(0, 145) + '...';
+
+                if (id) {
+                    const idx = this.posts.findIndex(p => p.id === id);
+                    if (idx !== -1) {
+                        this.posts[idx] = {
+                            ...this.posts[idx],
+                            title,
+                            tags,
+                            excerpt: autoExcerpt,
+                            content,
+                            readTime
+                        };
+                    }
+                    this.savePostsToLocal();
+                    this.showToast('Post updated! Export or commit posts.json to publish statically.', 'success');
+                    this.viewPost(id);
+                } else {
+                    const slug = 'post-' + title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '') + '-' + Date.now().toString().slice(-4);
+                    const newPost = {
+                        id: slug,
+                        title,
+                        excerpt: autoExcerpt,
+                        date: new Date().toISOString().split('T')[0],
+                        readTime,
+                        tags: tags.length ? tags : ['engineering'],
+                        content
+                    };
+                    this.posts.unshift(newPost);
+                    this.savePostsToLocal();
+                    this.showToast('New post created! Export or commit posts.json to publish.', 'success');
+                    this.viewPost(slug);
+                }
+            }
+
+            confirmDeletePost(postId) {
+                if (!this.isAdmin) return;
+                const post = this.posts.find(p => p.id === postId);
+                if (!post) return;
+
+                document.getElementById('confirm-title').textContent = 'Delete Blog Post?';
+                document.getElementById('confirm-message').textContent = `Are you sure you want to permanently remove "${post.title}"?`;
+                const yesBtn = document.getElementById('confirm-yes-btn');
+                yesBtn.onclick = () => {
+                    this.posts = this.posts.filter(p => p.id !== postId);
+                    this.savePostsToLocal();
+                    this.closeModal('confirm-modal');
+                    this.navigate('home');
+                    this.showToast('Post deleted.', 'info');
+                };
+                this.openModal('confirm-modal');
+            }
+
+            /**
+             * Downloads static posts.json for dropping directly into GitHub Pages repo
+             */
+            exportPostsJSON() {
+                const jsonStr = JSON.stringify(this.posts, null, 2);
+                const blob = new Blob([jsonStr], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'posts.json';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                this.showToast('Downloaded posts.json! Commit this file alongside index.html on GitHub.', 'success');
+            }
+
+            /**
+             * Directly commits updated posts.json to GitHub Pages repository via REST API
+             */
+            async pushToGitHub() {
+                if (!this.isAdmin || !this.githubConfig) return;
+                const { owner, repo, branch, token } = this.githubConfig;
+                const endpoint = `https://api.github.com/repos/${owner}/${repo}/contents/posts.json`;
+                const btn = document.getElementById('btn-github-push');
+
+                try {
+                    btn.disabled = true;
+                    btn.innerHTML = `<i data-lucide="loader-2" class="w-3.5 h-3.5 animate-spin"></i> Committing...`;
+                    lucide.createIcons();
+
+                    // Step 1: Fetch existing file SHA if posts.json already exists in repo
+                    let existingSha = null;
+                    const checkRes = await fetch(`${endpoint}?ref=${branch}`, {
+                        headers: { 'Authorization': `Bearer ${token}`, 'Accept': 'application/vnd.github+json' }
+                    });
+                    if (checkRes.ok) {
+                        const existingData = await checkRes.json();
+                        existingSha = existingData.sha;
+                    }
+
+                    // Step 2: Base64 encode UTF-8 JSON and PUT commit
+                    const jsonString = JSON.stringify(this.posts, null, 2);
+                    const base64Content = btoa(unescape(encodeURIComponent(jsonString)));
+
+                    const putRes = await fetch(endpoint, {
+                        method: 'PUT',
+                        headers: {
+                            'Authorization': `Bearer ${token}`,
+                            'Accept': 'application/vnd.github+json',
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            message: `chore(blog): publish posts.json (${new Date().toISOString()})`,
+                            content: base64Content,
+                            branch,
+                            ...(existingSha ? { sha: existingSha } : {})
+                        })
+                    });
+
+                    if (!putRes.ok) {
+                        const errJson = await putRes.json();
+                        throw new Error(errJson.message || 'GitHub commit failed.');
+                    }
+
+                    this.showToast('Committed posts.json to GitHub! Pages will rebuild shortly.', 'success');
+                } catch (err) {
+                    this.showToast(`GitHub Sync Error: ${err.message}`, 'error');
+                } finally {
+                    btn.disabled = false;
+                    btn.innerHTML = `<i data-lucide="git-commit" class="w-3.5 h-3.5"></i> Commit to GitHub`;
+                    lucide.createIcons();
+                }
+            }
+
+            /**
+             * ========================================================================
+             * UI HELPERS (Modals, Toasts, XSS Escaping)
+             * ========================================================================
+             */
+            openModal(id) {
+                document.getElementById(id).classList.remove('hidden');
+                lucide.createIcons();
+            }
+
+            closeModal(id) {
+                document.getElementById(id).classList.add('hidden');
+            }
+
+            showToast(message, type = 'info') {
+                const container = document.getElementById('toast-container');
+                const colors = {
+                    success: 'bg-emerald-950/90 border-emerald-500/40 text-emerald-200',
+                    error: 'bg-rose-950/90 border-rose-500/40 text-rose-200',
+                    warning: 'bg-amber-950/90 border-amber-500/40 text-amber-200',
+                    info: 'bg-zinc-900/95 border-zinc-700 text-zinc-200'
+                };
+                const toast = document.createElement('div');
+                toast.className = `pointer-events-auto px-4 py-3 rounded-xl border text-xs font-medium shadow-xl backdrop-blur-md transition-all duration-300 ${colors[type] || colors.info}`;
+                toast.textContent = message;
+                container.appendChild(toast);
+
+                setTimeout(() => {
+                    toast.style.opacity = '0';
+                    toast.style.transform = 'translateY(8px)';
+                    setTimeout(() => toast.remove(), 300);
+                }, 3800);
+            }
+
+            escapeHtml(str) {
+                if (!str) return '';
+                return String(str)
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#039;');
+            }
+        }
+
+        // Boot application
+        const app = new StaticBlogApp();
+    </script>
+</body>
+</html>
